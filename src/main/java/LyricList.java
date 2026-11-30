@@ -1,8 +1,13 @@
 import java.io.*;
 import java.util.ArrayList;
 
+/**
+ * Milestone 3
+ * Creates a list of LRCParser objects, by iterating through an LRCFile
+ * @author Lucas Parke
+ * @version 10/29/26
+ */
 public class LyricList {
-
 
 
     public ArrayList<LRCParser> getLRC(File file) {
@@ -43,6 +48,11 @@ public class LyricList {
         return list;
     }
 
+    /**
+     *
+     * @param ts
+     * @return total in seconds for storing timestamp in list.
+     */
     public double convertTStoDouble(String ts) {
         double total = 0.0;
         String minutes = ts.substring(0, ts.indexOf(":"));
@@ -52,14 +62,4 @@ public class LyricList {
 
         return total;
     }
-
-    public static void main(String[] args) {
-        LyricList lrcList = new LyricList();
-        ArrayList<LRCParser> ls = lrcList.getLRC(new File("/Users/lucas_07/Desktop/UnravelJapaneseLRC.lrc"));
-        for (int i = 0; i < ls.size(); i++) {
-            System.out.println(ls.get(i).getTS() + ls.get(i).getLyric());
-
-        }
-    }
-
 }

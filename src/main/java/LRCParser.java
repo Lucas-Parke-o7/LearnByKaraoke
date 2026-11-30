@@ -1,5 +1,9 @@
-
-
+/**
+ * MileStone 3
+ * Stores lyrics from an LRC as double timestamp and String Lyric
+ * @author Lucas Parke
+ * @version 10/29/26
+ */
 public class LRCParser {
 
     private String lyric;
@@ -18,6 +22,8 @@ public class LRCParser {
         return lyric;
     }
 
-
-
+    @Override
+    public String toString() {
+        return timestamp + " : " + lyric;
+    }
 }
