@@ -1,71 +1,81 @@
-// milestone 1 imports
-import javafx.application.Application;
-import javafx.scene.media.Media;
-import javafx.stage.Stage;
-import javafx.scene.Scene;
-import javafx.scene.layout.StackPane;
 
-// milestone 2 imports
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.layout.VBox;
+import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
+import javafx.scene.control.Label;
+import javafx.stage.Stage;
+
 import java.io.File;
-import java.net.URI;
+import java.util.ArrayList;
 
 /**
- * Class that opens the window for LbK
+ * Final MileStone for now
+ * Main creates a window that uses an mp4 and an LRC file to create a very simple karaoke
+ * calls LyricList to parse through lrc file and create a list that stores timestamps and lyrics line by line
+ * calls LRCParser to retrieve above info
+ * Uses scene.media for playing mp4 and display it in window
+ * Uses .scene.layout.VBox for layout to display video ONTOP of lyrics
  * @author Lucas Parke
  * @version 10/29/26
- *
  */
-
 public class Main extends Application {
 
-    /**
-     * creates a window using javafx.*
-     * @param s the primary stage for this application, onto which
-     * the application scene can be set.
-     * Applications may create other stages, if needed, but they will not be
-     * primary stages.
-     */
+    private int lyricIndex = 0;
+    private ArrayList<LRCParser> lyrics;
+
     @Override
     public void start(Stage s) {
 
-        //Sets to set files for testing
-        // Changes file pathway to URI for Media to be able to read it
-        File videoFile = new File("/Users/lucas_07/Desktop/UnravelMusicVideoMP4.mp4");
+        File videoFile = new File(
+                "/Users/lucas_07/Desktop/UnravelMusicVideoMP4.mp4");
 
-        URI videoURI = videoFile.toURI();
+        File lrcFile = new File(
+                "/Users/lucas_07/Desktop/UnravelJapaneseLRC.lrc");
 
-        Media video = new Media(videoURI.toString());
-        MediaPlayer videoPlayer = new MediaPlayer(video);
+        LyricList lyricList = new LyricList();
+        lyrics = lyricList.getLRC(lrcFile);
 
-        //creates mediaView for drawing the video into the window
-        MediaView videoView = new MediaView(videoPlayer);
-        videoView.setFitWidth(500);
-        videoView.setFitHeight(500);
+        Media video = new Media(videoFile.toURI().toString());
+        MediaPlayer player = new MediaPlayer(video);
 
-        //creates the window, for setting size and display video
-        StackPane sp = new StackPane();
-        sp.getChildren().add(videoView);
+        MediaView videoView = new MediaView(player);
+        videoView.setFitWidth(700);
+        videoView.setPreserveRatio(true);
 
-        Scene scene = new Scene(sp, 500, 500);
+        Label lyricLabel = new Label("");
+
+        lyricLabel.setStyle("-fx-font-size: 24px;");
+
+        VBox box = new VBox(videoView, lyricLabel);
+        Scene scene = new Scene(box, 700, 550);
 
         s.setScene(scene);
         s.setTitle("LearnByKaraoke");
         s.show();
-        videoPlayer.play();
+
+        player.currentTimeProperty().addListener(
+                (obs, oldTime, newTime) -> {
+
+                    double seconds = newTime.toSeconds();
+
+                    while (lyricIndex < lyrics.size()
+                            && seconds >= lyrics.get(lyricIndex).getTS()) {
+
+                        lyricLabel.setText(
+                                lyrics.get(lyricIndex).getLyric());
+
+                        lyricIndex++;
+                    }
+                }
+        );
+
+        player.play();
     }
 
-
-
-
     public static void main(String[] args) {
-
-        //opens window
         launch(args);
-
-
-
-
     }
 }
