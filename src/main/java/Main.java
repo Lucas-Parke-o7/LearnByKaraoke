@@ -29,11 +29,9 @@ public class Main extends Application {
     @Override
     public void start(Stage s) {
 
-        File videoFile = new File(
-                "/Users/lucas_07/Desktop/UnravelMusicVideoMP4.mp4");
+        File videoFile = new File("/Users/lucas_07/Desktop/UnravelMusicVideoMP4.mp4");
 
-        File lrcFile = new File(
-                "/Users/lucas_07/Desktop/UnravelJapaneseLRC.lrc");
+        File lrcFile = new File("/Users/lucas_07/Desktop/UnravelJapaneseLRC.lrc");
 
         LyricList lyricList = new LyricList();
         lyrics = lyricList.getLRC(lrcFile);
@@ -43,7 +41,7 @@ public class Main extends Application {
 
         MediaView videoView = new MediaView(player);
         videoView.setFitWidth(700);
-        videoView.setPreserveRatio(true);
+        //videoView.setPreserveRatio(true);
 
         Label lyricLabel = new Label("");
 
@@ -56,17 +54,17 @@ public class Main extends Application {
         s.setTitle("LearnByKaraoke");
         s.show();
 
+        // constantly reads time of videoPlayer for lyric sync comparison
+        // add listener replays the body every time videoPlayer time updates, so all the time
         player.currentTimeProperty().addListener(
                 (obs, oldTime, newTime) -> {
 
                     double seconds = newTime.toSeconds();
+                    //converts the time into a double so its format matches getTS()
 
-                    while (lyricIndex < lyrics.size()
-                            && seconds >= lyrics.get(lyricIndex).getTS()) {
+                    while (lyricIndex < lyrics.size() && seconds >= lyrics.get(lyricIndex).getTS()) {
 
-                        lyricLabel.setText(
-                                lyrics.get(lyricIndex).getLyric());
-
+                        lyricLabel.setText(lyrics.get(lyricIndex).getLyric());
                         lyricIndex++;
                     }
                 }

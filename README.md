@@ -1,6 +1,8 @@
+[Watch the project walkthrough on YouTube](https://youtu.be/TM9tQy2JD9g)
+
 # LearnByKaraoke
 
-A Java app that plays a music video with synced lyrics and shows a hiragana reading under each line, so you can practice reading Japanese while singing along.
+A Java app that plays a music video with synced lyrics underneath, as a starting point for a tool that will show a hiragana reading under each line so you can practice reading Japanese while singing along.
 
 ## The Problem
 
@@ -8,19 +10,36 @@ I'm learning Japanese and can barely read it yet (around N5 level). I love japan
 
 ## How It Works
 
-You pick an mp4 music video and a timestamped LRC lyrics file. The video plays, and the app highlights the current lyric line in time with it. Under each line it shows the hiragana reading, generated automatically.
+The app loads an mp4 music video and a timestamped LRC lyrics file. The video plays in a window, and the lyric line for the current moment is displayed directly underneath it, in time with the video.
 
-**Version 1.0 (MVP):**
-- Play a local mp4 with play/pause controls
+**Version 1.0 (current state):**
+- Play a local mp4 in a JavaFX window (starts automatically)
 - Parse an LRC file into (timestamp, lyric) pairs
-- Highlight the current line, synced to the video's playback time
-- Show a hiragana reading under each line
+- Display the current lyric line below the video, synced to the video's playback time
+
+**Not built yet (planned for 1.0):**
+- Hiragana reading under each line
+- Play/pause controls
 - File chooser to load any mp4 + LRC pair
+
+**Current limitations:**
+- The mp4 and LRC paths are hardcoded in `Main.java`, so they must be edited before running
+- The LRC parser skips lines with no lyric text (such as blank lines), and lyrics that contain a `]` will not parse correctly
+- If the LRC file can't be read, a single error entry is returned instead of lyrics
+
+**Code overview:**
+- `Main.java` - builds the window, plays the video, and updates the lyric label as playback time changes
+- `LyricList.java` - reads the LRC file line by line and converts timestamps (`mm:ss.xx`) into seconds
+- `LRCParser.java` - stores one lyric line as a timestamp (in seconds) and its text
 
 ![System diagram](MyArchitectDiagram.drawio.png)
 
-## Roadmap (V2.0+)
+## Roadmap
 
+- [ ] Hiragana reading under each line (Kuromoji)
+- [ ] Play/pause controls
+- [ ] File chooser to load any mp4 + LRC pair
+- [ ] Highlight the current line instead of showing a single line
 - [ ] Click a word to see its English meaning (JMdict)
 - [ ] Romaji display, with the option to hide it for kana you already know
 - [ ] Tap-to-time editor for songs without an LRC file
@@ -31,8 +50,9 @@ You pick an mp4 music video and a timestamped LRC lyrics file. The video plays, 
 ## Tech Stack
 
 - **Language:** Java
-- **Libraries:** JavaFX (video playback and GUI), Kuromoji (word splitting and readings), Gson (V2, for reading the dictionary file)
+- **Libraries:** JavaFX (video playback and GUI)
 - **Build tool:** Maven
+- **Planned libraries:** Kuromoji (word splitting and readings), Gson (V2, for reading the dictionary file)
 - **External tools:** ffmpeg (to re-encode videos JavaFX can't play)
 - **Storage:** plain local files, no database
 
