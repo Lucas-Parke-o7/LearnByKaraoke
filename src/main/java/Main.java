@@ -1,11 +1,12 @@
-
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
-import javafx.scene.control.Label;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -13,7 +14,8 @@ import java.util.ArrayList;
 
 /**
  * Final MileStone for now
- * Main creates a window that uses an mp4 and an LRC file to create a very simple karaoke
+ * Main creates a window with two upload buttons (one for an mp4, one for an LRC file).
+ * Once both files are chosen and valid, the video plays with the lyrics synced underneath.
  * calls LyricList to parse through lrc file and create a list that stores timestamps and lyrics line by line
  * calls LRCParser to retrieve above info
  * Uses scene.media for playing mp4 and display it in window
@@ -25,37 +27,104 @@ public class Main extends Application {
 
     private int lyricIndex = 0;
     private ArrayList<LRCParser> lyrics;
+    private File videoFile;
+    private File lrcFile;
 
     @Override
     public void start(Stage s) {
 
-        File videoFile = new File("/Users/lucas_07/Desktop/UnravelMusicVideoMP4.mp4");
+        Button videoButton = new Button("Upload MP4");
+        Button lrcButton = new Button("Upload LRC");
+        Label statusLabel = new Label("Choose an MP4 and an LRC file to begin");
 
-        File lrcFile = new File("/Users/lucas_07/Desktop/UnravelJapaneseLRC.lrc");
+        VBox box = new VBox(10, videoButton, lrcButton, statusLabel);
+        Scene scene = new Scene(box, 700, 600);
 
-        LyricList lyricList = new LyricList();
-        lyrics = lyricList.getLRC(lrcFile);
+        videoButton.setOnAction(e -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Choose an MP4 video");
+            chooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("MP4 files", "*.mp4"));
+            File chosen = chooser.showOpenDialog(s);
 
-        Media video = new Media(videoFile.toURI().toString());
-        MediaPlayer player = new MediaPlayer(video);
+            // chosen is null if the user closes the window without picking
+            if (chosen == null) {
+                return;
+            }
+            if (!chosen.getName().toLowerCase().endsWith(".mp4")) {
+                statusLabel.setText("That is not an MP4 file");
+                return;
+            }
+            videoFile = chosen;
+            videoButton.setText("Video: " + chosen.getName());
+            tryStartKaraoke(box, statusLabel, videoButton, lrcButton);
+        });
 
-        MediaView videoView = new MediaView(player);
-        videoView.setFitWidth(700);
-        //videoView.setPreserveRatio(true);
+        lrcButton.setOnAction(e -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Choose an LRC file");
+            chooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("LRC files", "*.lrc"));
+            File chosen = chooser.showOpenDialog(s);
 
-        Label lyricLabel = new Label("");
-
-        lyricLabel.setStyle("-fx-font-size: 24px;");
-
-        VBox box = new VBox(videoView, lyricLabel);
-        Scene scene = new Scene(box, 700, 550);
+            if (chosen == null) {
+                return;
+            }
+            if (!chosen.getName().toLowerCase().endsWith(".lrc")) {
+                statusLabel.setText("That is not an LRC file");
+                return;
+            }
+            lrcFile = chosen;
+            lrcButton.setText("LRC: " + chosen.getName());
+            tryStartKaraoke(box, statusLabel, videoButton, lrcButton);
+        });
 
         s.setScene(scene);
         s.setTitle("LearnByKaraoke");
         s.show();
+    }
+
+    /**
+     * Does nothing until both files are chosen. Once they are, checks the LRC parses,
+     * then builds the video + lyric display and starts playing.
+     */
+    private void tryStartKaraoke(VBox box, Label statusLabel, Button videoButton, Button lrcButton) {
+        if (videoFile == null || lrcFile == null) {
+            return;
+        }
+
+        LyricList lyricList = new LyricList();
+        lyrics = lyricList.getLRC(lrcFile);
+
+        // getLRC returns a single entry with timestamp -1 when it hits a file error
+        if (lyrics.isEmpty() || lyrics.get(0).getTS() < 0) {
+            statusLabel.setText("Invalid LRC file, choose another");
+            lrcFile = null;
+            lrcButton.setText("Upload LRC");
+            return;
+        }
+
+        // buttons are done once the karaoke starts
+        videoButton.setDisable(true);
+        lrcButton.setDisable(true);
+        statusLabel.setText("");
+        lyricIndex = 0;
+
+        Media video = new Media(videoFile.toURI().toString());
+        MediaPlayer player = new MediaPlayer(video);
+
+        // Media errors (like a corrupt mp4) show up here, not as exceptions
+        player.setOnError(() -> statusLabel.setText("Could not play this video file"));
+
+        MediaView videoView = new MediaView(player);
+        videoView.setFitWidth(700);
+
+        Label lyricLabel = new Label("");
+        lyricLabel.setStyle("-fx-font-size: 24px;");
+
+        box.getChildren().addAll(videoView, lyricLabel);
 
         // constantly reads time of videoPlayer for lyric sync comparison
-        // add listener replays the body every time videoPlayer time updates, so all the time
         player.currentTimeProperty().addListener(
                 (obs, oldTime, newTime) -> {
 
