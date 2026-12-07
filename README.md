@@ -1,4 +1,4 @@
-[Watch the project walkthrough on YouTube](https://youtu.be/TM9tQy2JD9g)
+[Watch the project walkthrough on YouTube](https://youtu.be/Om1E5FBJyf4)
 
 # LearnByKaraoke
 
