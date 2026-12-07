@@ -16,14 +16,15 @@ The app loads an mp4 music video and a timestamped LRC lyrics file. The video pl
 - Play a local mp4 in a JavaFX window (starts automatically)
 - Parse an LRC file into (timestamp, lyric) pairs
 - Display the current lyric line below the video, synced to the video's playback time
-
-**Not built yet (planned for 1.0):**
 - Hiragana reading under each line
-- Play/pause controls
 - File chooser to load any mp4 + LRC pair
 
+- **Not built yet (planned for 1.0):**
+
+- Play/pause controls
+
+
 **Current limitations:**
-- The mp4 and LRC paths are hardcoded in `Main.java`, so they must be edited before running
 - The LRC parser skips lines with no lyric text (such as blank lines), and lyrics that contain a `]` will not parse correctly
 - If the LRC file can't be read, a single error entry is returned instead of lyrics
 
@@ -31,37 +32,37 @@ The app loads an mp4 music video and a timestamped LRC lyrics file. The video pl
 - `Main.java` - builds the window, plays the video, and updates the lyric label as playback time changes
 - `LyricList.java` - reads the LRC file line by line and converts timestamps (`mm:ss.xx`) into seconds
 - `LRCParser.java` - stores one lyric line as a timestamp (in seconds) and its text
-
+- 'KanaConverter.java' - takes lyric lines to convert the Japanese kanji to katana then hiragana
 ![System diagram](MyArchitectDiagram.drawio.png)
 
 ## Roadmap
-
-- [ ] Hiragana reading under each line (Kuromoji)
-- [ ] Play/pause controls
-- [ ] File chooser to load any mp4 + LRC pair
-- [ ] Highlight the current line instead of showing a single line
-- [ ] Click a word to see its English meaning (JMdict)
-- [ ] Romaji display, with the option to hide it for kana you already know
-- [ ] Tap-to-time editor for songs without an LRC file
-- [ ] Kanji with furigana
-- [ ] Override file for incorrect hiragana readings
-- [ ] Save looked-up words to a vocab list / export to Anki
+- [x] Play a local MP4 in a window
+- [x] Parse an LRC file into timestamp/lyric pairs
+- [x] Sync the current lyric line to the video time
+- [x] Upload MP4 and LRC files from inside the app
+- [x] Hiragana reading under each lyric line
+- [ ] Pause/play controls
+- [ ] Click a word for its English meaning
+- [ ] Manual timing creator
+- [ ] Romaji under hiragana
 
 ## Tech Stack
 
 - **Language:** Java
-- **Libraries:** JavaFX (video playback and GUI)
+- **Libraries:** JavaFX (video playback and GUI), Kuromoji (word splitting and readings)
 - **Build tool:** Maven
-- **Planned libraries:** Kuromoji (word splitting and readings), Gson (V2, for reading the dictionary file)
+- **Planned libraries:** Gson (V2, for reading the dictionary file)
 - **External tools:** ffmpeg (to re-encode videos JavaFX can't play)
 - **Storage:** plain local files, no database
 
-## Setup
-
-Setup steps will be added once the first working version exists, so everything listed here has been tested.
-
-You will need to supply your own mp4 and LRC files. They aren't included in this repo.
-
+## How to run
+1. Install JDK 17+ and Maven.
+2. Clone the repo: `git clone https://github.com/Lucas-Parke-o7/LearnByKaraoke.git`
+3. `cd LearnByKaraoke`
+4. Run: `mvn javafx:run`
+5. Download your own (legally obtained) mp4 and matching LRC file
+5. Click Upload MP4 and choose a video, then click Upload LRC and choose its lyric file.
+6. The karaoke starts automatically once both files are loaded.
 ## Documentation
 
 - [Eisenhower Matrix](CS-19-Project-Doc.pdf)
