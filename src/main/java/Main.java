@@ -102,6 +102,8 @@ public class Main extends Application {
         lrcButton.setDisable(true);
         statusLabel.setText("");
         lyricIndex = 0;
+        KanaConverter converter = new KanaConverter();
+
 
         Media video = new Media(videoFile.toURI().toString());
         MediaPlayer player = new MediaPlayer(video);
@@ -114,8 +116,11 @@ public class Main extends Application {
 
         Label lyricLabel = new Label("");
         lyricLabel.setStyle("-fx-font-size: 24px;");
+        Label hiraganaLabel = new Label("");
+        hiraganaLabel.setStyle("-fx-font-size: 18px");
 
-        box.getChildren().addAll(videoView, lyricLabel);
+
+        box.getChildren().addAll(videoView, lyricLabel, hiraganaLabel);
 
         // constantly reads time of videoPlayer for lyric sync comparison
         player.currentTimeProperty().addListener(
@@ -127,6 +132,7 @@ public class Main extends Application {
                     while (lyricIndex < lyrics.size() && seconds >= lyrics.get(lyricIndex).getTS()) {
 
                         lyricLabel.setText(lyrics.get(lyricIndex).getLyric());
+                        hiraganaLabel.setText(converter.toHiragana(lyrics.get(lyricIndex).getLyric()));
                         lyricIndex++;
                     }
                 }
