@@ -43,18 +43,14 @@ public class Main extends Application {
         videoButton.setOnAction(e -> {
             FileChooser chooser = new FileChooser();
             chooser.setTitle("Choose an MP4 video");
-            chooser.getExtensionFilters().add(
-                    new FileChooser.ExtensionFilter("MP4 files", "*.mp4"));
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("MP4 files", "*.mp4"));
             File chosen = chooser.showOpenDialog(s);
 
             // chosen is null if the user closes the window without picking
             if (chosen == null) {
                 return;
             }
-            if (!chosen.getName().toLowerCase().endsWith(".mp4")) {
-                statusLabel.setText("That is not an MP4 file");
-                return;
-            }
+
             videoFile = chosen;
             videoButton.setText("Video: " + chosen.getName());
             tryStartKaraoke(box, statusLabel, videoButton, lrcButton);
@@ -70,10 +66,7 @@ public class Main extends Application {
             if (chosen == null) {
                 return;
             }
-            if (!chosen.getName().toLowerCase().endsWith(".lrc")) {
-                statusLabel.setText("That is not an LRC file");
-                return;
-            }
+
             lrcFile = chosen;
             lrcButton.setText("LRC: " + chosen.getName());
             tryStartKaraoke(box, statusLabel, videoButton, lrcButton);
