@@ -5,7 +5,7 @@ import java.util.ArrayList;
  * Milestone 3
  * Creates a list of LRCParser objects, by iterating through an LRCFile
  * @author Lucas Parke
- * @version 10/29/26
+ * @version 11/29/26
  */
 public class LyricList {
 

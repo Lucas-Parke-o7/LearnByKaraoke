@@ -21,7 +21,7 @@ import java.util.ArrayList;
  * Uses scene.media for playing mp4 and display it in window
  * Uses .scene.layout.VBox for layout to display video ONTOP of lyrics
  * @author Lucas Parke
- * @version 10/29/26
+ * @version 12/06/26
  */
 public class Main extends Application {
 
